@@ -1,0 +1,14 @@
+{
+  "name": "צעד לפרישה",
+  "short_name": "צעד לפרישה",
+  "description": "ניהול משימות, ציר זמן ומסמכים לקראת פרישה",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1E3A5F",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

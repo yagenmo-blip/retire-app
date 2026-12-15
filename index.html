@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="צעד לפרישה" />
+  <title>צעד לפרישה | ניהול משימות, ציר זמן ומסמכים</title>
+
+  <!-- PWA manifest & icon -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for full local ZIP backup & restore -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Assistant & Rubik -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Main App Root -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Modals Container -->
+  <div id="modal-root"></div>
+
+  <!-- App scripts (loaded in order; they share global scope) -->
+  <script src="js/01-constants.js"></script>
+  <script src="js/02-files-db.js"></script>
+  <script src="js/03-utils.js"></script>
+  <script src="js/04-state.js"></script>
+  <script src="js/05-onboarding.js"></script>
+  <script src="js/06-dashboard.js"></script>
+  <script src="js/07-tab-tasks.js"></script>
+  <script src="js/08-tab-vault.js"></script>
+  <script src="js/09-tab-backup.js"></script>
+  <script src="js/10-modals.js"></script>
+  <script src="js/11-attachments.js"></script>
+  <script src="js/12-add-task.js"></script>
+  <script src="js/13-backup-zip.js"></script>
+  <script src="js/14-init.js"></script>
+</body>
+</html>
