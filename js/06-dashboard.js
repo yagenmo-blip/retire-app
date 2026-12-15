@@ -156,7 +156,7 @@ function renderTopHeader() {
 
   return `
     <header class="bg-navy text-white sticky top-0 z-30">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
         <div class="flex items-center gap-3 min-w-0">
           <button onclick="openHomeScreen()" title="חזרה למסך הבית" aria-label="חזרה למסך הבית"
             class="w-10 h-10 rounded-xl bg-gold hover:bg-gold-dark flex items-center justify-center shrink-0 transition">
@@ -173,7 +173,7 @@ function renderTopHeader() {
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
           <button onclick="openHomeScreen()" title="חזרה למסך הבית"
             class="h-9 px-2.5 sm:px-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition">
             ${icon('home', 16, '#FFC10E')}
@@ -184,6 +184,13 @@ function renderTopHeader() {
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M8 13a2 2 0 104 0 2 2 0 00-4 0M14 12h3M14 15h2"/></svg>
             <span>תיק פורש</span>
           </button>
+          ${typeof isAppInstalled === 'function' && isAppInstalled() ? '' : `
+          <button onclick="handleInstallClick()" title="שמירת האפליקציה במסך הבית של הטלפון או המחשב"
+            class="h-9 px-2.5 sm:px-3 rounded-full bg-white text-navy hover:bg-gold-soft text-xs font-extrabold flex items-center gap-1.5 transition">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg>
+            <span>שמירה במסך הבית</span>
+          </button>
+          `}
         </div>
       </div>
     </header>

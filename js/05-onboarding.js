@@ -29,12 +29,20 @@ function renderOnboarding() {
             <div class="w-14 h-14 rounded-2xl bg-gold flex items-center justify-center">
               <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#061942" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/></svg>
             </div>
-            ${existing ? `
-              <button type="button" onclick="returnToDashboard()"
-                class="text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-2 rounded-full transition">
-                חזרה לתוכנית הפעילה
-              </button>
-            ` : ''}
+            <div class="flex flex-wrap justify-end gap-1.5">
+              ${typeof isAppInstalled === 'function' && isAppInstalled() ? '' : `
+                <button type="button" onclick="handleInstallClick()"
+                  class="text-xs font-extrabold bg-white text-navy hover:bg-gold-soft px-3 py-2 rounded-full transition">
+                  שמירה במסך הבית
+                </button>
+              `}
+              ${existing ? `
+                <button type="button" onclick="returnToDashboard()"
+                  class="text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-2 rounded-full transition">
+                  חזרה לתוכנית הפעילה
+                </button>
+              ` : ''}
+            </div>
           </div>
           <h1 class="m-0 text-[30px] font-extrabold leading-tight relative">ברוכים הבאים ל"צעד לפרישה"</h1>
           <p class="m-0 text-base leading-relaxed text-[#C9D3E8] relative">הזן את פרטיך האישיים ובחר את הסכם הפרישה שלך — המערכת תטען אוטומטית את כל המשימות הרלוונטיות ותבנה לך ציר זמן אישי.</p>
