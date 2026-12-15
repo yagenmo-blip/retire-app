@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * 8. TAB 2: DOCUMENT VAULT (FOLDERS BY CATEGORY + SEARCH)
+ * 8. TAB 2: DOCUMENT VAULT (ALL ATTACHMENTS GROUPED BY CATEGORY)
  * ============================================================================
  */
 function fileTypeBadge(f) {
@@ -39,7 +39,6 @@ function renderVaultTab() {
   const catOf = f => taskMap[f.taskId]?.category || 'כללי';
 
   let list = files.slice();
-  if (State.vaultCategory !== 'all') list = list.filter(f => catOf(f) === State.vaultCategory);
   const q = (State.vaultQuery || '').trim().toLowerCase();
   if (q) {
     list = list.filter(f =>
@@ -49,30 +48,66 @@ function renderVaultTab() {
   }
   list.sort((a, b) => (b.uploadedAt || '').localeCompare(a.uploadedAt || ''));
 
-  const subtitle = `${countWord(files.length)} · ${formatBytes(totalBytes)} · שמורים במכשיר בלבד`;
-  const listTitle = q
-    ? 'תוצאות חיפוש'
-    : State.vaultCategory !== 'all'
-    ? escapeHTML(State.vaultCategory)
-    : 'נוספו לאחרונה';
+  // Groups by category (as in the original vault), or just the chosen folder
+  const allCats = [...CATEGORIES, 'כללי'];
+  const shownCats = State.vaultCategory !== 'all' ? [State.vaultCategory] : allCats;
 
-  const iconBtn = (onclick, label, path, color = '#0F3C8F') => `
-    <button type="button" onclick="${onclick}" aria-label="${label}" title="${label}"
-      class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-canvas transition" style="color:${color}">
-      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>
-    </button>
+  const actionBtn = (onclick, label, classes) => `
+    <button type="button" onclick="${onclick}" class="h-8 px-3 rounded-full text-xs font-bold transition ${classes}">${label}</button>
   `;
+
+  const fileRow = f => {
+    const t = taskMap[f.taskId];
+    const b = fileTypeBadge(f);
+    return `
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 px-3.5 py-3 border-b border-[#EDF0F6] last:border-0">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <span class="w-10 h-10 rounded-[10px] text-[11px] font-extrabold flex items-center justify-center shrink-0" style="color:${b.fg};background:${b.bg}">${b.label}</span>
+          <div class="flex-1 min-w-0 flex flex-col">
+            <span class="text-sm font-semibold truncate">${escapeHTML(f.name)}</span>
+            <span class="text-xs text-muted truncate">משויך למשימה: <strong class="text-navy font-semibold">${escapeHTML(t ? t.title : 'משימה שנמחקה')}</strong> • ${formatBytes(f.size)}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0 mr-[52px] sm:mr-0">
+          ${actionBtn(`previewAttachment('${f.id}')`, 'צפה', 'bg-white border border-line text-[#465068] hover:border-navy')}
+          ${actionBtn(`shareAttachment('${f.id}')`, 'שתף', 'bg-[#E8EEFA] text-navy hover:bg-[#DCE6F7]')}
+          ${actionBtn(`downloadAttachment('${f.id}')`, 'הורד', 'bg-gold-soft text-navy-dark hover:bg-gold')}
+          <button type="button" onclick="deleteAttachmentFromUI('${f.id}', false, null)" title="מחק קובץ" aria-label="מחק קובץ"
+            class="w-8 h-8 rounded-full text-[#B3261E] hover:bg-[#FBE9E7] text-lg leading-none">&times;</button>
+        </div>
+      </div>
+    `;
+  };
+
+  const groupsHTML = shownCats.map(cat => {
+    const catFiles = list.filter(f => catOf(f) === cat);
+    if (catFiles.length === 0) return '';
+    return `
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="m-0 text-[17px] font-bold text-navy-dark">${escapeHTML(cat)}</h2>
+          <span class="text-xs text-muted font-semibold">${catFiles.length} קבצים</span>
+        </div>
+        <div class="bg-white border border-line rounded-2xl flex flex-col">
+          ${catFiles.map(fileRow).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
 
   return `
     <div class="animate-fade flex flex-col">
-      ${renderPageHeader('תיק מסמכים', subtitle)}
+      ${renderPageHeader(
+        'תיקיית מסמכי פרישה (כספת מקומית)',
+        `כל המסמכים שצורפו למשימות נשמרים מקומית על המכשיר שלך ונגישים גם ללא אינטרנט.<br>סה"כ: <strong class="text-navy">${files.length} מסמכים</strong> (${formatBytes(totalBytes)})`
+      )}
 
       ${files.length === 0 ? `
         <div class="bg-white rounded-2xl border border-line p-8 text-center space-y-2">
           <span class="mx-auto w-12 h-12 rounded-2xl bg-gold-soft flex items-center justify-center">${icon('folder', 24, '#8A4B00')}</span>
-          <p class="font-bold">עדיין לא צורפו מסמכים</p>
-          <p class="text-xs text-muted">היכנסו למשימה ולחצו "צרף מסמך / צלם" כדי לשמור כאן טפסי 161, אישורי מס ודוחות.</p>
-          <button onclick="switchTab('tasks')" class="mt-2 h-10 px-5 bg-gold hover:bg-gold-dark text-navy-dark font-extrabold rounded-xl text-sm">למשימות</button>
+          <p class="font-bold">עדיין לא צורפו מסמכים למשימות</p>
+          <p class="text-xs text-muted">היכנס לכל משימה ברשימה ולחץ על "צרף מסמך / צלם" כדי לשמור כאן טפסי 161, אישורי מס ודוחות.</p>
+          <button onclick="switchTab('tasks')" class="mt-2 h-10 px-5 bg-gold hover:bg-gold-dark text-navy-dark font-extrabold rounded-xl text-sm">חזור למשימות</button>
         </div>
       ` : `
         <!-- Search -->
@@ -85,7 +120,10 @@ function renderVaultTab() {
 
         <!-- Folders -->
         <div class="mt-[18px] flex flex-col gap-2.5">
-          <h2 class="m-0 text-[17px] font-bold text-navy-dark">לפי נושא</h2>
+          <div class="flex justify-between items-baseline">
+            <h2 class="m-0 text-[17px] font-bold text-navy-dark">לפי נושא</h2>
+            ${State.vaultCategory !== 'all' ? `<button onclick="setVaultCategory('all')" class="text-[13px] font-semibold text-tealbrand">הצג הכל</button>` : ''}
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             ${CATEGORIES.map(cat => {
               const n = files.filter(f => catOf(f) === cat).length;
@@ -104,36 +142,9 @@ function renderVaultTab() {
           </div>
         </div>
 
-        <!-- File list -->
-        <div class="mt-[18px] flex flex-col gap-2.5">
-          <div class="flex justify-between items-baseline">
-            <h2 class="m-0 text-[17px] font-bold text-navy-dark">${listTitle}</h2>
-            ${State.vaultCategory !== 'all' ? `<button onclick="setVaultCategory('all')" class="text-[13px] font-semibold text-tealbrand">הצג הכל</button>` : ''}
-          </div>
-          ${list.length === 0 ? `
-            <div class="bg-white rounded-2xl border border-line p-6 text-center text-sm text-muted">לא נמצאו מסמכים</div>
-          ` : `
-            <div class="bg-white border border-line rounded-2xl flex flex-col">
-              ${list.map((f, i) => {
-                const t = taskMap[f.taskId];
-                const b = fileTypeBadge(f);
-                return `
-                  <div class="flex items-center gap-3 px-3.5 py-3 ${i < list.length - 1 ? 'border-b border-[#EDF0F6]' : ''}">
-                    <span class="w-10 h-10 rounded-[10px] text-[11px] font-extrabold flex items-center justify-center shrink-0" style="color:${b.fg};background:${b.bg}">${b.label}</span>
-                    <button type="button" onclick="previewAttachment('${f.id}')" class="flex-1 min-w-0 flex flex-col text-right">
-                      <span class="text-sm font-semibold truncate">${escapeHTML(f.name)}</span>
-                      <span class="text-xs text-muted truncate">${escapeHTML(t ? t.title : 'משימה שנמחקה')} · ${formatBytes(f.size)}</span>
-                    </button>
-                    <div class="flex items-center shrink-0">
-                      ${iconBtn(`shareAttachment('${f.id}')`, 'שתף', '<path d="M12 3v12M7 8l5-5 5 5M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"/>')}
-                      ${iconBtn(`downloadAttachment('${f.id}')`, 'הורד', '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>')}
-                      ${iconBtn(`deleteAttachmentFromUI('${f.id}', false, null)`, 'מחק קובץ', '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', '#B3261E')}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
+        <!-- Files grouped by category -->
+        <div class="mt-[18px] flex flex-col gap-5">
+          ${groupsHTML || `<div class="bg-white rounded-2xl border border-line p-6 text-center text-sm text-muted">לא נמצאו מסמכים</div>`}
         </div>
       `}
     </div>

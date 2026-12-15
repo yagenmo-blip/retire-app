@@ -66,23 +66,36 @@ function renderTasksTab(kpis) {
 
   return `
     <div class="animate-fade flex flex-col gap-4">
-      ${renderPageHeader('משימות', `${kpis.doneCount} מתוך ${kpis.totalRelevant} משימות הושלמו · ${AGREEMENTS[userAg].label}`)}
+      ${renderPageHeader('משימות וציר זמן', '')}
 
       <!-- Progress -->
-      <div class="-mt-2 flex flex-col gap-1.5">
+      <div class="-mt-2 bg-white border border-line rounded-2xl px-4 py-3.5 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-sm font-bold text-navy">התקדמות בתוכנית הפרישה (${AGREEMENTS[userAg].label})</span>
+            <span class="text-xs text-muted mr-1">(${kpis.doneCount} מתוך ${kpis.totalRelevant} משימות פעילות הושלמו)</span>
+          </div>
+          <span class="text-lg font-extrabold text-navy">${kpis.progressPct}%</span>
+        </div>
         <div class="h-2 rounded bg-[#E2E7F0] overflow-hidden">
           <div class="h-full bg-gold rounded transition-all duration-500" style="width:${kpis.progressPct}%"></div>
         </div>
-        <span class="text-xs font-bold text-navy">${kpis.progressPct}% הושלמו</span>
       </div>
 
-      <!-- Search -->
-      <label class="h-12 bg-white border border-line rounded-[14px] flex items-center gap-2.5 px-3.5 text-muted focus-within:border-tealbrand">
-        ${icon('search', 18)}
-        <input id="task-search" type="search" value="${escapeHTML(State.searchQuery)}" oninput="handleSearchInput(this.value)"
-          placeholder="חיפוש משימה, טופס 161, פנסיה, הערה..." aria-label="חיפוש משימה"
-          class="flex-1 border-0 outline-none bg-transparent text-sm text-ink" />
-      </label>
+      <!-- Search + add -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <label class="flex-1 h-12 bg-white border border-line rounded-[14px] flex items-center gap-2.5 px-3.5 text-muted focus-within:border-tealbrand">
+          ${icon('search', 18)}
+          <input id="task-search" type="search" value="${escapeHTML(State.searchQuery)}" oninput="handleSearchInput(this.value)"
+            placeholder="חיפוש משימה, טופס 161, פנסיה, הערה..." aria-label="חיפוש משימה"
+            class="flex-1 border-0 outline-none bg-transparent text-sm text-ink" />
+        </label>
+        <button onclick="openAddTaskModal()"
+          class="h-12 px-4 rounded-[14px] bg-gold hover:bg-gold-dark text-navy-dark text-sm font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition">
+          ${icon('plus', 18, 'currentColor', 2.5)}
+          <span>משימה אישית חדשה</span>
+        </button>
+      </div>
 
       <!-- KPI filters -->
       <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -107,8 +120,8 @@ function renderTasksTab(kpis) {
       <!-- Agreement filter -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-2xl border border-line text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-bold text-[#465068] ml-1">הסכם:</span>
-          ${[['all', 'הכל'], ['both', 'משותף לשני ההסכמים'], [userAg, `ייחודי ל${AGREEMENTS[userAg].short}`]].map(([key, label]) => `
+          <span class="font-bold text-[#465068] ml-1">סינון הסכם:</span>
+          ${[['all', 'הכל'], ['both', 'משותף (הבינלאומי + אוצר החייל)'], [userAg, `ייחודי ל${AGREEMENTS[userAg].short}`]].map(([key, label]) => `
             <button onclick="setFilterAgreement('${key}')"
               class="px-2.5 py-1 rounded-full font-bold transition ${State.filterAgreement === key ? 'bg-navy text-white' : 'bg-canvas text-[#465068] hover:bg-[#E8EEFA]'}">
               ${label}
@@ -126,7 +139,7 @@ function renderTasksTab(kpis) {
         ${filtered.length === 0 ? `
           <div class="bg-white rounded-2xl border border-line p-10 text-center space-y-2">
             <p class="font-bold">לא נמצאו משימות תואמות לסינון הנוכחי</p>
-            <p class="text-xs text-muted">נסה לנקות את החיפוש או לבחור "פעילות". אפשר גם להוסיף משימה אישית בכפתור +.</p>
+            <p class="text-xs text-muted">נסה לנקות את החיפוש או לעבור ללשונית "פעילות" / "הוסף משימה אישית חדשה".</p>
           </div>
         ` : filtered.map(task => renderTaskCard(task)).join('')}
       </div>
@@ -163,7 +176,7 @@ function renderTaskCard(task) {
           <div onclick="openTaskDetailModal('${task.id}')" class="cursor-pointer group flex flex-col gap-0.5">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-semibold" style="color:${catColor}">${escapeHTML(task.category)}</span>
-              ${(task.agreement_scope || 'both') !== 'both' ? `<span class="text-[11px] text-muted">· ${agMeta.short}</span>` : ''}
+              <span class="text-[11px] text-muted">· ${agMeta.label}</span>
               ${task.is_custom ? '<span class="text-[11px] text-muted">· משימה אישית</span>' : ''}
               ${task.is_recurring ? `<span class="text-[11px] font-semibold text-[#8A4B00]">· 🔁 ${escapeHTML(task.recurring_note || 'מעקב חוזר')}</span>` : ''}
             </div>

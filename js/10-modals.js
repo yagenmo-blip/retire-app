@@ -39,12 +39,12 @@ function openProfileModal(editMode = false) {
         ${!editMode ? `
           <div class="p-5 space-y-4">
             <div class="bg-white rounded-2xl border border-line px-4 text-sm">
-              ${row('שם מלא', escapeHTML(p.full_name))}
-              ${row('תעודת זהות', escapeHTML(p.id_number), 'font-mono')}
-              ${row('הסכם פרישה', escapeHTML(agInfo.label))}
-              ${row('טלפון נייד', `<span dir="ltr">${escapeHTML(p.phone)}</span>`)}
-              ${row('כתובת מגורים', escapeHTML(p.address || 'לא הוזנה'))}
-              ${row('תאריך פרישה', formatDotDate(p.retirement_date), 'text-tealbrand')}
+              ${row('שם מלא:', escapeHTML(p.full_name))}
+              ${row('תעודת זהות:', escapeHTML(p.id_number), 'font-mono')}
+              ${row('הסכם פרישה:', escapeHTML(agInfo.label))}
+              ${row('טלפון נייד:', `<span dir="ltr">${escapeHTML(p.phone)}</span>`)}
+              ${row('כתובת מגורים:', escapeHTML(p.address || 'לא הוזנה'))}
+              ${row('תאריך פרישה (T0):', formatDotDate(p.retirement_date), 'text-tealbrand')}
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
@@ -186,7 +186,7 @@ function openTaskDetailModal(taskId) {
               class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
             </button>
-            <span class="text-[15px] font-semibold">פרטי משימה</span>
+            <span class="text-[15px] font-semibold">עריכת משימה וניהול מסמכים</span>
             <button onclick="confirmDeleteTask('${task.id}', false)" aria-label="מחיקת משימה" title="מחיקת משימה"
               class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
@@ -202,122 +202,9 @@ function openTaskDetailModal(taskId) {
 
         <!-- Body -->
         <div id="td-body" class="px-5 pt-4 pb-5 overflow-y-auto flex-1 flex flex-col gap-[18px]">
-
-          <!-- Due date -->
-          <div class="bg-white border border-line rounded-2xl px-4 py-3.5 flex flex-col gap-3">
-            <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-xl bg-[#E8EEFA] text-tealbrand flex flex-col items-center justify-center shrink-0">
-                <span class="text-lg font-extrabold leading-none">${Number(dd)}</span>
-                <span class="text-[11px] font-semibold">${HE_MONTHS_SHORT[Number(mm) - 1]}</span>
-              </div>
-              <div class="flex-1 flex flex-col gap-0.5 min-w-0">
-                <span class="text-[15px] font-bold">${formatDotDate(task.due_date)} · ${whenText}</span>
-                <span class="text-xs text-muted">${task.is_relative ? 'מחושב לפי תאריך הפרישה' : 'תאריך שנקבע ידנית'}</span>
-              </div>
-              <button type="button" onclick="document.getElementById('td_date_box').classList.toggle('hidden')"
-                class="text-[13px] font-semibold text-tealbrand px-1 py-2.5">שינוי</button>
-            </div>
-            <div id="td_date_box" class="hidden flex flex-col gap-2 pt-3 border-t border-[#EDF0F6]">
-              <input type="date" id="td_due_date" value="${task.due_date}" onchange="updateTaskDueDate('${task.id}', this.value)" class="field font-semibold" />
-              <button type="button" onclick="setTaskDayAfterRetirement('${task.id}')"
-                class="h-10 rounded-xl border border-tealbrand text-tealbrand hover:bg-[#E8EEFA] text-xs font-bold transition">
-                קבע ליום שאחרי הפרישה (${formatDotDate(addDaysToDateStr(State.profile.retirement_date, 1))})
-              </button>
-            </div>
-          </div>
-
-          <!-- Status -->
-          <div class="flex flex-col gap-2">
-            <span class="text-[13px] font-bold text-[#465068]">סטטוס</span>
-            <div class="flex flex-wrap gap-2">
-              ${Object.entries(STATUS_LABELS).map(([k, v]) => {
-                const active = task.status === k;
-                return `
-                  <button type="button" onclick="setTaskStatusFromModal('${task.id}', '${k}')" aria-pressed="${active}"
-                    class="h-9 px-3.5 rounded-full text-[13px] transition ${active ? 'border-2 border-navy bg-navy text-white font-bold' : 'border border-line bg-white text-[#465068] font-semibold hover:border-navy'}">
-                    ${v.label}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Documents -->
-          <div class="flex flex-col gap-2">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[13px] font-bold text-[#465068]">מסמכים</span>
-              <span class="text-xs text-muted">${taskFiles.length === 0 ? 'עדיין לא צורפו' : taskFiles.length === 1 ? 'מסמך אחד צורף' : `${taskFiles.length} מסמכים צורפו`}</span>
-            </div>
-            <div class="bg-white border border-line rounded-2xl flex flex-col">
-              ${taskFiles.map(f => `
-                <div class="flex items-center gap-3 px-3.5 py-3 border-b border-[#EDF0F6]">
-                  <span class="w-7 h-7 rounded-full bg-[#1E7B4F] flex items-center justify-center shrink-0">${icon('check', 14, '#FFFFFF', 3)}</span>
-                  <div class="flex-1 min-w-0 flex flex-col">
-                    <span class="text-sm font-semibold truncate">${escapeHTML(f.name)}</span>
-                    <span class="text-xs text-muted">${formatBytes(f.size)}</span>
-                  </div>
-                  <button type="button" onclick="previewAttachment('${f.id}')" class="text-[13px] font-semibold text-tealbrand px-1.5 py-2.5">צפייה</button>
-                  <button type="button" onclick="downloadAttachment('${f.id}')" class="text-[13px] font-semibold text-tealbrand px-1.5 py-2.5">הורדה</button>
-                  <button type="button" onclick="deleteAttachmentFromUI('${f.id}', true, '${task.id}')" aria-label="מחק קובץ" title="מחק קובץ" class="w-9 h-9 rounded-full text-[#B3261E] hover:bg-[#FBE9E7] text-lg leading-none">&times;</button>
-                </div>
-              `).join('')}
-              ${recDocs.map(doc => `
-                <div class="flex items-center gap-3 px-3.5 py-3 border-b border-[#EDF0F6]">
-                  <span class="w-7 h-7 rounded-full border-2 border-dashed border-[#B3BED2] box-border shrink-0"></span>
-                  <span class="flex-1 text-sm font-semibold">${escapeHTML(doc)}</span>
-                  <label class="h-8 px-3 rounded-full border border-tealbrand bg-white text-tealbrand text-xs font-bold cursor-pointer flex items-center hover:bg-[#E8EEFA]">
-                    + צירוף
-                    ${fileInput}
-                  </label>
-                </div>
-              `).join('')}
-              <label class="flex items-center justify-center gap-2 px-3.5 py-3 text-tealbrand text-sm font-bold cursor-pointer hover:bg-canvas rounded-b-2xl">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 7l-6.6 6.6a2 2 0 102.8 2.8l6.4-6.6a4 4 0 00-5.6-5.6l-6.4 6.6a6 6 0 108.5 8.5L20.5 13"/></svg>
-                צרף מסמך / צלם
-                ${fileInput}
-              </label>
-            </div>
-            <span class="text-[11px] text-muted">הקבצים נשמרים במכשיר שלך בלבד.</span>
-          </div>
-
-          <!-- Contact -->
-          <div class="flex flex-col gap-2">
-            <span class="text-[13px] font-bold text-[#465068]">גורם מטפל / איש קשר</span>
-            <div class="bg-white border border-line rounded-2xl px-3.5 py-3 flex items-center gap-3">
-              <span class="w-10 h-10 rounded-full bg-[#E8EEFA] text-tealbrand flex items-center justify-center shrink-0">
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-              </span>
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <input type="text" value="${escapeHTML(task.contact_name || '')}" oninput="updateTaskField('${task.id}', 'contact_name', this.value)"
-                  placeholder="שם נציג / סוכן / משאבי אנוש" aria-label="שם איש קשר"
-                  class="w-full text-sm font-semibold border-0 border-b border-transparent focus:border-line outline-none bg-transparent" />
-                <input type="tel" value="${escapeHTML(task.contact_phone || '')}" oninput="updateTaskField('${task.id}', 'contact_phone', this.value)"
-                  placeholder="טלפון" aria-label="טלפון איש קשר"
-                  class="w-full text-xs text-muted border-0 border-b border-transparent focus:border-line outline-none bg-transparent" />
-              </div>
-              ${task.contact_phone ? `
-                <a href="tel:${escapeHTML(task.contact_phone.replace(/[^\d+]/g, ''))}" aria-label="התקשרות" title="התקשרות"
-                  class="w-11 h-11 rounded-full border border-line bg-white text-tealbrand flex items-center justify-center shrink-0 hover:border-tealbrand">
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>
-                </a>
-              ` : ''}
-            </div>
-          </div>
-
-          <!-- Notes -->
-          <label class="flex flex-col gap-2">
-            <span class="text-[13px] font-bold text-[#465068]">הערות, מספרי פנייה וסיכומים</span>
-            <textarea rows="3" oninput="updateTaskField('${task.id}', 'notes', this.value)"
-              placeholder="רשום כאן מספר פנייה, סיכום שיחה או דגשים..." class="field text-sm">${escapeHTML(task.notes || '')}</textarea>
-          </label>
-
           <!-- Edit task details -->
-          <details class="bg-white border border-line rounded-2xl group">
-            <summary class="px-4 py-3.5 text-sm font-bold text-tealbrand cursor-pointer list-none flex justify-between items-center">
-              עריכת פרטי המשימה
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="transition group-open:rotate-180"><path d="M6 9l6 6 6-6"/></svg>
-            </summary>
-            <div class="px-4 pb-4 flex flex-col gap-3">
+          <div class="bg-white border border-line rounded-2xl">
+            <div class="p-4 flex flex-col gap-3">
               <label class="block">
                 <span class="field-label">כותרת המשימה</span>
                 <input type="text" value="${escapeHTML(task.title)}" oninput="updateTaskField('${task.id}', 'title', this.value)" class="field font-semibold" />
@@ -343,18 +230,134 @@ function openTaskDetailModal(taskId) {
                 </label>
               </div>
             </div>
-          </details>
+          </div>
+
+          <!-- Due date -->
+          <div class="bg-white border border-line rounded-2xl px-4 py-3.5 flex flex-col gap-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-xl bg-[#E8EEFA] text-tealbrand flex flex-col items-center justify-center shrink-0">
+                <span class="text-lg font-extrabold leading-none">${Number(dd)}</span>
+                <span class="text-[11px] font-semibold">${HE_MONTHS_SHORT[Number(mm) - 1]}</span>
+              </div>
+              <div class="flex-1 flex flex-col gap-0.5 min-w-0">
+                <span class="text-[15px] font-bold">${formatDotDate(task.due_date)} · ${whenText}</span>
+                <span class="text-xs text-muted">${task.is_relative ? 'מחושב לפי תאריך הפרישה' : 'תאריך שנקבע ידנית'}</span>
+              </div>
+            </div>
+            <div id="td_date_box" class="flex flex-col gap-2 pt-3 border-t border-[#EDF0F6]"><span class="field-label m-0">תאריך יעד לביצוע</span>
+              <input type="date" id="td_due_date" value="${task.due_date}" onchange="updateTaskDueDate('${task.id}', this.value)" class="field font-semibold" />
+              <button type="button" onclick="setTaskDayAfterRetirement('${task.id}')"
+                class="h-10 rounded-xl border border-tealbrand text-tealbrand hover:bg-[#E8EEFA] text-xs font-bold transition">
+                קבע ליום לאחר תאריך הפרישה (${formatDotDate(addDaysToDateStr(State.profile.retirement_date, 1))})
+              </button>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="flex flex-col gap-2">
+            <span class="text-[13px] font-bold text-[#465068]">סטטוס משימה</span>
+            <div class="flex flex-wrap gap-2">
+              ${Object.entries(STATUS_LABELS).map(([k, v]) => {
+                const active = task.status === k;
+                return `
+                  <button type="button" onclick="setTaskStatusFromModal('${task.id}', '${k}')" aria-pressed="${active}"
+                    class="h-9 px-3.5 rounded-full text-[13px] transition ${active ? 'border-2 border-navy bg-navy text-white font-bold' : 'border border-line bg-white text-[#465068] font-semibold hover:border-navy'}">
+                    ${v.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Documents -->
+          <div class="flex flex-col gap-2">
+            ${recDocs.length > 0 ? `<span class="text-[13px] font-bold text-[#465068]">מסמכים מומלצים לצירוף במשימה זו:</span>` : ''}
+            <div class="bg-white border border-line rounded-2xl flex flex-col">
+              <div class="flex items-center justify-between px-3.5 pt-3 pb-2">
+                <span class="text-sm font-bold text-navy">מסמכים מצורפים (${taskFiles.length})</span>
+              </div>
+              ${taskFiles.length === 0 ? `<p class="m-0 px-3.5 pb-3 text-xs text-muted border-b border-[#EDF0F6]">אין מסמכים מצורפים למשימה זו. הקבצים נשמרים מקומית במכשיר.</p>` : ''}
+              ${taskFiles.map(f => `
+                <div class="flex items-center gap-3 px-3.5 py-3 border-b border-[#EDF0F6]">
+                  <span class="w-7 h-7 rounded-full bg-[#1E7B4F] flex items-center justify-center shrink-0">${icon('check', 14, '#FFFFFF', 3)}</span>
+                  <div class="flex-1 min-w-0 flex flex-col">
+                    <span class="text-sm font-semibold truncate">${escapeHTML(f.name)}</span>
+                    <span class="text-xs text-muted">${formatBytes(f.size)}</span>
+                  </div>
+                  <button type="button" onclick="previewAttachment('${f.id}')" class="text-[13px] font-semibold text-tealbrand px-1.5 py-2.5">צפה</button>
+                  <button type="button" onclick="downloadAttachment('${f.id}')" class="text-[13px] font-semibold text-tealbrand px-1.5 py-2.5">הורד</button>
+                  <button type="button" onclick="deleteAttachmentFromUI('${f.id}', true, '${task.id}')" aria-label="מחק קובץ" title="מחק קובץ" class="w-9 h-9 rounded-full text-[#B3261E] hover:bg-[#FBE9E7] text-lg leading-none">&times;</button>
+                </div>
+              `).join('')}
+              ${recDocs.map(doc => `
+                <div class="flex items-center gap-3 px-3.5 py-3 border-b border-[#EDF0F6]">
+                  <span class="w-7 h-7 rounded-full border-2 border-dashed border-[#B3BED2] box-border shrink-0"></span>
+                  <span class="flex-1 text-sm font-semibold">${escapeHTML(doc)}</span>
+                  <label class="h-8 px-3 rounded-full border border-tealbrand bg-white text-tealbrand text-xs font-bold cursor-pointer flex items-center hover:bg-[#E8EEFA]">
+                    + צירוף
+                    ${fileInput}
+                  </label>
+                </div>
+              `).join('')}
+              <label class="flex items-center justify-center gap-2 px-3.5 py-3 text-tealbrand text-sm font-bold cursor-pointer hover:bg-canvas rounded-b-2xl">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 7l-6.6 6.6a2 2 0 102.8 2.8l6.4-6.6a4 4 0 00-5.6-5.6l-6.4 6.6a6 6 0 108.5 8.5L20.5 13"/></svg>
+                צרף מסמך / צלם
+                ${fileInput}
+              </label>
+            </div>
+          </div>
+
+          <!-- Contact -->
+          <div class="flex flex-col gap-2">
+            <span class="text-[13px] font-bold text-[#465068]">איש קשר</span>
+            <div class="bg-white border border-line rounded-2xl px-3.5 py-3 flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-[#E8EEFA] text-tealbrand flex items-center justify-center shrink-0">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+              </span>
+              <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="block">
+                  <span class="block text-[11px] font-bold text-muted mb-0.5">גורם מטפל / איש קשר</span>
+                  <input type="text" value="${escapeHTML(task.contact_name || '')}" oninput="updateTaskField('${task.id}', 'contact_name', this.value)"
+                    placeholder="שם נציג / סוכן / משאבי אנוש" class="field h-10 text-sm" />
+                </label>
+                <label class="block">
+                  <span class="block text-[11px] font-bold text-muted mb-0.5">טלפון איש קשר</span>
+                  <input type="tel" value="${escapeHTML(task.contact_phone || '')}" oninput="updateTaskField('${task.id}', 'contact_phone', this.value)"
+                    placeholder="050-0000000" class="field h-10 text-sm" />
+                </label>
+              </div>
+              ${task.contact_phone ? `
+                <a href="tel:${escapeHTML(task.contact_phone.replace(/[^\d+]/g, ''))}" aria-label="התקשרות" title="התקשרות"
+                  class="w-11 h-11 rounded-full border border-line bg-white text-tealbrand flex items-center justify-center shrink-0 hover:border-tealbrand">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>
+                </a>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <label class="flex flex-col gap-2">
+            <span class="text-[13px] font-bold text-[#465068]">הערות, מספרי פנייה וסיכומים</span>
+            <textarea rows="3" oninput="updateTaskField('${task.id}', 'notes', this.value)"
+              placeholder="רשום כאן מספר פנייה, סיכום שיחה או דגשים..." class="field text-sm">${escapeHTML(task.notes || '')}</textarea>
+          </label>
+
         </div>
 
         <!-- Bottom action -->
-        <div class="px-5 pt-3 pb-5 bg-white border-t border-line flex gap-2.5 shrink-0 safe-bottom">
-          <button type="button" onclick="toggleTaskDoneFromModal('${task.id}')"
-            class="flex-1 h-[52px] rounded-[14px] text-base font-extrabold flex items-center justify-center gap-2 transition ${isDone ? 'bg-white border border-line text-[#465068] hover:border-navy' : 'bg-gold hover:bg-gold-dark text-navy-dark'}">
-            ${isDone ? 'החזרה לביצוע' : `${icon('check', 20, 'currentColor', 2.5)} סימון המשימה כהושלמה`}
-          </button>
-          <button type="button" onclick="closeTaskDetailModal()"
-            class="h-[52px] px-5 rounded-[14px] bg-navy hover:bg-navy-light text-white text-sm font-bold">
-            סגירה
+        <div class="px-5 pt-3 pb-4 bg-white border-t border-line flex flex-col gap-2 shrink-0 safe-bottom">
+          <div class="flex gap-2.5">
+            <button type="button" onclick="toggleTaskDoneFromModal('${task.id}')"
+              class="flex-1 h-[52px] rounded-[14px] text-base font-extrabold flex items-center justify-center gap-2 transition ${isDone ? 'bg-white border border-line text-[#465068] hover:border-navy' : 'bg-gold hover:bg-gold-dark text-navy-dark'}">
+              ${isDone ? 'החזרה לביצוע' : `${icon('check', 20, 'currentColor', 2.5)} סימון המשימה כהושלמה`}
+            </button>
+            <button type="button" onclick="closeTaskDetailModal()"
+              class="h-[52px] px-5 rounded-[14px] bg-navy hover:bg-navy-light text-white text-sm font-bold">
+              סגור ושמור
+            </button>
+          </div>
+          <button type="button" onclick="confirmDeleteTask('${task.id}', false)" class="self-start text-xs text-[#B3261E] hover:text-[#8F1E18] font-bold py-1">
+            מחק משימה לצמיתות
           </button>
         </div>
       </div>

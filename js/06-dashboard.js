@@ -26,15 +26,17 @@ function daysWord(n) {
 }
 
 // Status pill for a task: text + colours
+// Same wording as the original timeline badge, in the new colours
 function getTaskPill(task) {
-  if (task.status === 'done') return { text: 'הושלם', fg: '#1E7B4F', bg: '#E3F2EA' };
-  if (task.status === 'not_relevant') return { text: 'לא רלוונטי', fg: '#566079', bg: '#EDF0F6' };
-  if (task.status === 'waiting') return { text: 'ממתין', fg: '#4A3B96', bg: '#EEEAFB' };
-  const d = diffCalendarDays(task.due_date);
-  if (d < 0) return { text: `באיחור ${daysWord(Math.abs(d))}`, fg: '#B3261E', bg: '#FBE9E7' };
-  if (d === 0) return { text: 'היום', fg: '#8A4B00', bg: '#FDF1DC' };
-  if (d <= 14) return { text: `בעוד ${daysWord(d)}`, fg: '#8A4B00', bg: '#FDF1DC' };
-  return { text: `בעוד ${daysWord(d)}`, fg: '#0F3C8F', bg: '#E8EEFA' };
+  const badge = State.getTaskTimelineBadge(task);
+  const colors = {
+    done: { fg: '#1E7B4F', bg: '#E3F2EA' },
+    not_relevant: { fg: '#566079', bg: '#EDF0F6' },
+    overdue: { fg: '#B3261E', bg: '#FBE9E7' },
+    urgent: { fg: '#8A4B00', bg: '#FDF1DC' },
+    upcoming: { fg: '#0F3C8F', bg: '#E8EEFA' }
+  };
+  return { text: badge.text, ...(colors[badge.type] || colors.upcoming) };
 }
 
 function pillHTML(pill) {
@@ -86,6 +88,7 @@ function renderApp() {
   const showFab = tab === 'home' || tab === 'tasks';
 
   app.innerHTML = `
+    ${renderTopHeader()}
     <main class="flex-1 w-full max-w-3xl mx-auto px-5 pt-4 pb-32">
       ${content}
       <footer class="mt-10 text-center text-xs text-muted font-semibold">
@@ -107,10 +110,10 @@ function renderApp() {
 
     <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-line z-30 safe-bottom">
       <div class="max-w-3xl mx-auto grid grid-cols-4 h-[66px]">
-        ${navButton('home', 'בית', 'home')}
-        ${navButton('tasks', 'משימות', 'tasks')}
-        ${navButton('vault', 'מסמכים', 'folder', State.attachmentsMeta.length)}
-        ${navButton('backup', 'הגדרות', 'settings')}
+        ${navButton('home', 'ראשי', 'home')}
+        ${navButton('tasks', 'משימות וציר זמן', 'tasks')}
+        ${navButton('vault', 'תיקיית מסמכים', 'folder', State.attachmentsMeta.length)}
+        ${navButton('backup', 'תבניות וגיבוי', 'settings')}
       </div>
     </nav>
   `;
@@ -137,6 +140,53 @@ function navButton(tab, label, iconName, badge = 0) {
       </span>
       <span>${label}</span>
     </button>
+  `;
+}
+
+/* Top header on every screen: name, agreement, countdown, date,
+   plus the "מסך הבית" and "תיק פורש" buttons (as in the original app). */
+function renderTopHeader() {
+  const p = State.profile;
+  const agInfo = AGREEMENTS[p.agreement_type] || AGREEMENTS.beinleumi;
+  const days = diffCalendarDays(p.retirement_date);
+  let countdownText = '';
+  if (days > 0) countdownText = `נותרו ${days} ימים לפרישה`;
+  else if (days === 0) countdownText = 'היום יום הפרישה! בהצלחה!';
+  else countdownText = `פרשת לפני ${Math.abs(days)} ימים`;
+
+  return `
+    <header class="bg-navy text-white sticky top-0 z-30">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="openHomeScreen()" title="חזרה למסך הבית" aria-label="חזרה למסך הבית"
+            class="w-10 h-10 rounded-xl bg-gold hover:bg-gold-dark flex items-center justify-center shrink-0 transition">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#061942" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/></svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <h1 class="m-0 font-bold text-base leading-tight truncate">שלום, ${escapeHTML(p.full_name)}</h1>
+              <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-full">${agInfo.label}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2 text-xs mt-0.5">
+              <span class="text-gold font-semibold">${countdownText}</span>
+              <span class="text-[#C9D3E8]">• תאריך פרישה: ${formatDotDate(p.retirement_date)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openHomeScreen()" title="חזרה למסך הבית"
+            class="h-9 px-2.5 sm:px-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition">
+            ${icon('home', 16, '#FFC10E')}
+            <span>מסך הבית</span>
+          </button>
+          <button onclick="openProfileModal()" title="תיק פורש – פרטים אישיים"
+            class="h-9 px-2.5 sm:px-3 rounded-full bg-gold hover:bg-gold-dark text-navy-dark text-xs font-extrabold flex items-center gap-1.5 transition">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M8 13a2 2 0 104 0 2 2 0 00-4 0M14 12h3M14 15h2"/></svg>
+            <span>תיק פורש</span>
+          </button>
+        </div>
+      </div>
+    </header>
   `;
 }
 
@@ -195,20 +245,10 @@ function renderHomeTab(kpis) {
 
   return `
     <div class="animate-fade flex flex-col">
-      <!-- Header -->
-      <div class="flex justify-between items-center">
-        <div class="flex flex-col gap-0.5">
-          <span class="text-[13px] text-muted">${todayLabel}</span>
-          <h1 class="m-0 text-[26px] font-bold leading-tight">שלום, ${escapeHTML(firstName)}</h1>
-        </div>
-        <button onclick="openProfileModal()" aria-label="תיק פורש – פרטים אישיים" title="תיק פורש – פרטים אישיים"
-          class="w-11 h-11 rounded-full border border-line bg-white text-navy text-sm font-bold hover:border-navy transition">
-          ${escapeHTML(getInitials(p.full_name))}
-        </button>
-      </div>
+      <span class="text-[13px] text-muted">${todayLabel}</span>
 
       <!-- Countdown hero -->
-      <div class="mt-4 bg-navy text-canvas rounded-3xl px-5 py-[18px] flex flex-col gap-2.5">
+      <div class="mt-2 bg-navy text-canvas rounded-3xl px-5 py-[18px] flex flex-col gap-2.5">
         <div class="flex justify-between items-center gap-2">
           <span class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full">${agInfo.label}</span>
           <span class="text-[13px] text-[#C9D3E8]">פרישה ב־${formatDotDate(p.retirement_date)}</span>
@@ -288,6 +328,7 @@ function renderCompactTaskCard(task) {
   if (task.contact_name) subline = `איש קשר: ${escapeHTML(task.contact_name)}`;
   else if (task.rec_docs && task.rec_docs.length) subline = `מסמך: ${escapeHTML(task.rec_docs[0])}`;
   else subline = `יעד: ${formatDotDate(task.due_date)}`;
+  if (task.status !== 'todo' && STATUS_LABELS[task.status]) subline = `${STATUS_LABELS[task.status].label} · ${subline}`;
 
   return `
     <div class="bg-white border border-line rounded-2xl px-3.5 py-3 flex items-center gap-3">

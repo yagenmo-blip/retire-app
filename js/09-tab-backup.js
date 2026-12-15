@@ -246,7 +246,7 @@ function renderSettingsTab() {
   const agInfo = AGREEMENTS[p.agreement_type] || AGREEMENTS.beinleumi;
   return `
     <div class="animate-fade flex flex-col">
-      ${renderPageHeader('הגדרות', 'פרטים אישיים, גיבוי ובנק המשימות')}
+      ${renderPageHeader('תבניות וגיבוי', 'תיק פורש, בנק משימות ברירת המחדל, גיבוי ושחזור')}
 
       <div class="bg-white border border-line rounded-2xl px-4 py-3.5 flex items-center gap-3 mb-5">
         <span class="w-11 h-11 rounded-full bg-[#E8EEFA] text-tealbrand font-bold text-sm flex items-center justify-center shrink-0">${escapeHTML(getInitials(p.full_name))}</span>
