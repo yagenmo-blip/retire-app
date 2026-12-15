@@ -5,9 +5,9 @@
  */
 function renderBackupTab() {
   return `
-    <div class="space-y-6 animate-fade max-w-3xl mx-auto">
+    <div class="space-y-5 w-full min-w-0">
       <!-- Default Template Bank Manager (For Distributor & User Customization) -->
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white rounded-2xl p-5 border border-line space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg font-bold text-navy">ניהול בנק משימות ברירת מחדל (הבינלאומי / אוצר החייל)</h2>
@@ -64,7 +64,7 @@ function renderBackupTab() {
       </div>
 
       <!-- ZIP Backup Card -->
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white rounded-2xl p-5 border border-line space-y-4">
         <div class="flex items-start gap-3">
           <div class="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
@@ -239,3 +239,25 @@ function openAddTemplateTaskModal() {
   });
 }
 
+
+/* Settings screen = personal file card + template bank + backup */
+function renderSettingsTab() {
+  const p = State.profile;
+  const agInfo = AGREEMENTS[p.agreement_type] || AGREEMENTS.beinleumi;
+  return `
+    <div class="animate-fade flex flex-col">
+      ${renderPageHeader('הגדרות', 'פרטים אישיים, גיבוי ובנק המשימות')}
+
+      <div class="bg-white border border-line rounded-2xl px-4 py-3.5 flex items-center gap-3 mb-5">
+        <span class="w-11 h-11 rounded-full bg-[#E8EEFA] text-tealbrand font-bold text-sm flex items-center justify-center shrink-0">${escapeHTML(getInitials(p.full_name))}</span>
+        <div class="flex-1 min-w-0 flex flex-col">
+          <span class="text-[15px] font-bold truncate">${escapeHTML(p.full_name)}</span>
+          <span class="text-xs text-muted">${agInfo.label} · פרישה ב־${formatDotDate(p.retirement_date)}</span>
+        </div>
+        <button onclick="openProfileModal()" class="h-9 px-3.5 rounded-full border border-tealbrand text-tealbrand text-xs font-bold hover:bg-[#E8EEFA] shrink-0">תיק פורש</button>
+      </div>
+
+      ${renderBackupTab()}
+    </div>
+  `;
+}

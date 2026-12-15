@@ -93,7 +93,7 @@ async function importFullZipBackup(event) {
     }
     State.save();
     await State.refreshAttachmentsMeta();
-    State.activeTab = 'tasks';
+    State.activeTab = 'home';
     showToast('השחזור הושלם בהצלחה!');
     renderApp();
   } catch (e) {

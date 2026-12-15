@@ -8,7 +8,9 @@ const State = {
   tasks: [],
   templateBank: [], // Editable default task bank
   attachmentsMeta: [], // metadata loaded from IndexedDB
-  activeTab: 'tasks', // 'tasks' | 'vault' | 'backup'
+  activeTab: 'home', // 'home' | 'tasks' | 'vault' | 'backup'
+  vaultQuery: '',
+  vaultCategory: 'all',
   forceOnboarding: false, // Allows returning to home/welcome screen anytime without losing data
   filterKPI: 'all', // 'all' | 'overdue' | 'urgent' | 'waiting' | 'done' | 'not_relevant'
   filterCategory: 'all',

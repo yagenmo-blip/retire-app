@@ -9,99 +9,94 @@ function renderOnboarding() {
   const defaultRetireDate = existing ? existing.retirement_date : addDaysToDateStr(new Date().toISOString().slice(0, 10), 75);
   const selectedAgreement = existing ? existing.agreement_type : 'beinleumi';
 
+  const agreementOption = (value, title) => `
+    <label class="bg-white border border-line rounded-[14px] p-3 flex items-center gap-2.5 cursor-pointer transition has-[:checked]:border-2 has-[:checked]:border-navy has-[:checked]:p-[11px]">
+      <input type="radio" name="ob_agreement" value="${value}" ${selectedAgreement === value ? 'checked' : ''} class="w-[18px] h-[18px] m-0 accent-navy" />
+      <span class="flex flex-col">
+        <span class="text-sm font-bold">${title}</span>
+        <span class="text-[11px] text-muted">הסכם הפרישה</span>
+      </span>
+    </label>
+  `;
+
   app.innerHTML = `
-    <div class="min-h-screen bg-gradient-to-b from-navy to-navy-dark flex flex-col justify-center items-center p-4">
-      <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-fade">
-        <!-- Header -->
-        <div class="bg-navy text-white p-6 border-b border-navy-light">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-tealbrand/20 text-teal-200 border border-teal-400/30 px-3 py-1 rounded-full">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              100% פרטי ומקומי במכשיר שלך
-            </span>
+    <div class="min-h-screen bg-navy-dark flex flex-col items-center">
+      <div class="w-full max-w-md flex-1 flex flex-col overflow-hidden">
+        <!-- Hero -->
+        <div class="relative px-6 pt-12 pb-7 text-white flex flex-col gap-3">
+          <div class="absolute -top-[60px] -left-[70px] w-[220px] h-[220px] rounded-full border-[28px] border-[rgba(255,193,14,0.16)] pointer-events-none"></div>
+          <div class="flex justify-between items-start gap-2 relative">
+            <div class="w-14 h-14 rounded-2xl bg-gold flex items-center justify-center">
+              <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#061942" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/></svg>
+            </div>
             ${existing ? `
               <button type="button" onclick="returnToDashboard()"
-                class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3 py-1.5 rounded-xl transition">
-                <span>חזרה לתוכנית הפעילה</span>
-                <svg class="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                class="text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-2 rounded-full transition">
+                חזרה לתוכנית הפעילה
               </button>
             ` : ''}
           </div>
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">ברוכים הבאים ל"צעד לפרישה"</h1>
-          <p class="text-slate-200 text-sm mt-1">הזן את פרטיך האישיים ובחר את הסכם הפרישה שלך — המערכת תטען אוטומטית את כל המשימות הרלוונטיות ותבנה לך ציר זמן אישי.</p>
+          <h1 class="m-0 text-[34px] font-extrabold leading-tight relative">צעד לפרישה</h1>
+          <p class="m-0 text-base leading-relaxed text-[#C9D3E8] relative">כל המשימות, התאריכים והמסמכים לקראת הפרישה, במקום אחד.</p>
+          <span class="self-start flex items-center gap-1.5 text-xs font-semibold bg-white/10 border border-white/20 px-3 py-1 rounded-full relative">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC10E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            פרטי לגמרי · נשמר רק במכשיר שלך
+          </span>
         </div>
 
-        <!-- Form -->
-        <form id="onboarding-form" class="p-6 space-y-4">
-          <!-- Agreement Selector -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <label class="block text-sm font-bold text-navy mb-2">בחר הסכם פרישה <span class="text-red-500">*</span></label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label class="relative flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer hover:border-tealbrand transition has-[:checked]:border-tealbrand has-[:checked]:bg-teal-50/40">
-                <input type="radio" name="ob_agreement" value="beinleumi" ${selectedAgreement === 'beinleumi' ? 'checked' : ''} class="w-4 h-4 text-tealbrand focus:ring-tealbrand" />
-                <div>
-                  <div class="font-bold text-sm text-slate-900">הסכם הבינלאומי</div>
-                  <div class="text-xs text-slate-500">משימות הבינלאומי + משותפות</div>
-                </div>
-              </label>
-              <label class="relative flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer hover:border-tealbrand transition has-[:checked]:border-tealbrand has-[:checked]:bg-teal-50/40">
-                <input type="radio" name="ob_agreement" value="otzar" ${selectedAgreement === 'otzar' ? 'checked' : ''} class="w-4 h-4 text-tealbrand focus:ring-tealbrand" />
-                <div>
-                  <div class="font-bold text-sm text-slate-900">הסכם אוצר החייל</div>
-                  <div class="text-xs text-slate-500">משימות אוצר החייל + משותפות</div>
-                </div>
-              </label>
+        <!-- Form sheet -->
+        <form id="onboarding-form" class="flex-1 bg-canvas rounded-t-[28px] px-6 pt-6 pb-7 flex flex-col gap-4 animate-fade">
+          <fieldset class="border-0 m-0 p-0 flex flex-col gap-2">
+            <legend class="field-label">ההסכם שלך</legend>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${agreementOption('beinleumi', 'הבינלאומי')}
+              ${agreementOption('otzar', 'אוצר החייל')}
             </div>
-          </div>
+          </fieldset>
 
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">שם מלא <span class="text-red-500">*</span></label>
-            <input type="text" id="ob_name" required value="${existing ? escapeHTML(existing.full_name) : ''}" placeholder="לדוגמה: ישראל ישראלי"
-              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none" />
-          </div>
+          <label>
+            <span class="field-label">שם מלא</span>
+            <input type="text" id="ob_name" required value="${existing ? escapeHTML(existing.full_name) : ''}" placeholder="לדוגמה: ישראל ישראלי" class="field" />
+          </label>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">מספר תעודת זהות <span class="text-red-500">*</span></label>
-              <input type="text" inputmode="numeric" maxlength="9" id="ob_id" required value="${existing ? escapeHTML(existing.id_number) : ''}" placeholder="9 ספרות"
-                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none" />
-              <p id="ob_id_error" class="text-xs text-red-600 font-semibold mt-1 hidden">מספר תעודת זהות אינו תקין (ספרת ביקורת שגויה)</p>
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">טלפון נייד <span class="text-red-500">*</span></label>
-              <input type="tel" id="ob_phone" required value="${existing ? escapeHTML(existing.phone) : ''}" placeholder="050-0000000"
-                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none" />
-            </div>
+          <div class="grid grid-cols-2 gap-3">
+            <label>
+              <span class="field-label">תעודת זהות</span>
+              <input type="text" inputmode="numeric" maxlength="9" id="ob_id" required value="${existing ? escapeHTML(existing.id_number) : ''}" placeholder="9 ספרות" class="field" />
+            </label>
+            <label>
+              <span class="field-label">טלפון נייד</span>
+              <input type="tel" id="ob_phone" required value="${existing ? escapeHTML(existing.phone) : ''}" placeholder="050-0000000" class="field" />
+            </label>
           </div>
+          <p id="ob_id_error" class="-mt-2 text-xs text-[#B3261E] font-semibold hidden">מספר תעודת זהות אינו תקין (ספרת ביקורת שגויה)</p>
 
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">כתובת מגורים (עיר ורחוב)</label>
-            <input type="text" id="ob_address" value="${existing ? escapeHTML(existing.address || '') : ''}" placeholder="לדוגמה: הרצל 15, מודיעין-מכבים-רעות"
-              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none" />
-          </div>
+          <label>
+            <span class="field-label">כתובת מגורים (רשות)</span>
+            <input type="text" id="ob_address" value="${existing ? escapeHTML(existing.address || '') : ''}" placeholder="לדוגמה: הרצל 15, מודיעין-מכבים-רעות" class="field" />
+          </label>
 
-          <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-4">
-            <label class="block text-sm font-bold text-navy mb-1">תאריך פרישה מתוכנן (T0) <span class="text-red-500">*</span></label>
-            <input type="date" id="ob_date" required value="${defaultRetireDate}"
-              class="w-full rounded-xl border border-teal-300 bg-white px-4 py-2.5 text-slate-900 font-bold focus:border-tealbrand focus:ring-2 focus:ring-tealbrand/20 outline-none" />
-            <p class="text-xs text-slate-600 mt-1.5">כל תאריכי היעד של המשימות יחושבו אוטומטית ביחס לתאריך זה. תוכל להוסיף, לערוך או למחוק משימות בכל רגע.</p>
-          </div>
+          <label>
+            <span class="field-label">תאריך פרישה מתוכנן</span>
+            <input type="date" id="ob_date" required value="${defaultRetireDate}" class="field font-semibold" />
+            <span class="block mt-1.5 text-xs text-muted">כל תאריכי המשימות יחושבו לפי התאריך הזה, ואפשר לשנות אותו בהמשך.</span>
+          </label>
 
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <div class="flex flex-col gap-1 mt-1">
             <button type="submit"
-              class="flex-1 bg-tealbrand hover:bg-tealbrand-dark text-white font-bold py-3 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-              <span>${existing ? 'עדכן פרטים והמשך לתוכנית' : 'צור תוכנית פרישה וטען משימות'}</span>
-              <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              class="h-[52px] rounded-[14px] bg-gold hover:bg-gold-dark text-navy-dark text-base font-extrabold flex items-center justify-center gap-2 transition">
+              <span>${existing ? 'עדכון הפרטים והמשך' : 'בניית תוכנית הפרישה שלי'}</span>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <button type="button" onclick="loadQuickDemo()"
-              class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl transition text-sm">
-              נתוני הדגמה
-            </button>
+            ${!existing ? `
+              <button type="button" onclick="loadQuickDemo()" class="h-11 text-sm font-semibold text-tealbrand hover:text-navy-dark">
+                נסו עם נתוני הדגמה
+              </button>
+            ` : ''}
           </div>
+
+          <div class="mt-auto pt-2 text-center text-xs text-muted font-semibold">פותח ע"י משה יגן</div>
         </form>
-        <div class="bg-slate-50 border-t border-slate-100 py-2.5 px-4 text-center text-xs text-slate-500 font-semibold">
-          פותח ע"י משה יגן
-        </div>
       </div>
     </div>
   `;
@@ -150,6 +145,7 @@ function renderOnboarding() {
     }
 
     State.forceOnboarding = false;
+    State.activeTab = 'home';
     State.save();
     renderApp();
   });
@@ -188,8 +184,8 @@ function loadQuickDemo() {
   });
   State.tasks = tasks;
   State.forceOnboarding = false;
+  State.activeTab = 'home';
   State.save();
   showToast(`נטענו נתוני הדגמה (${AGREEMENTS[selectedAg].label})!`, 'info');
   renderApp();
 }
-
